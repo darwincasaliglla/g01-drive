@@ -225,7 +225,7 @@ input,select{font:inherit;font-size:17px;color:var(--fg);background:#2c2c2e;bord
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 [hidden]{display:none!important}
 
-@media (orientation:portrait),(max-width:860px){
+@media (min-width:721px) and (orientation:portrait),(min-width:721px) and (max-width:860px){
   body{overflow-y:auto}
   .shell{height:auto;grid-template-columns:1fr}
   .rail{flex-direction:row;justify-content:center;padding:8px;flex-wrap:wrap}
@@ -236,7 +236,42 @@ input,select{font:inherit;font-size:17px;color:var(--fg);background:#2c2c2e;bord
   .card.c2{grid-column:1/-1;order:-1}
   .apps{height:auto}
 }
-@media (max-width:560px){.panel{grid-template-columns:1fr}.row2,.form{grid-template-columns:1fr}.clock{font-size:56px}}
+@media (max-width:560px){.row2,.form{grid-template-columns:1fr}}
+/* Pantalla dividida con Google Maps: G01 en media pantalla o en un tercio */
+@media (max-width:720px){
+  body{overflow:hidden;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+  .shell{height:100%;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:8px}
+  .rail{order:2;flex-direction:row;justify-content:flex-start;padding:7px 8px;overflow-x:auto;overflow-y:hidden;border-radius:22px;gap:8px;scrollbar-width:none}
+  .rail::-webkit-scrollbar{display:none}
+  .rail>:first-child{margin-left:auto}.rail>:last-child{margin-right:auto}
+  .rail .sep{width:1px;height:34px}
+  .rbtn{width:48px;height:48px;border-radius:13px}
+  .main{grid-template-rows:minmax(0,1fr) auto;gap:8px}
+  .panel{display:flex;flex-direction:column;gap:8px;height:100%}
+  .card{border-radius:22px}
+  .card.c1{flex:1 1 auto;min-height:0}
+  .card.c3{order:2;flex:none}
+  .card.c2{order:3;flex:none}
+  .carH,.appsH,.msrc,.wxSum,.days,.sun,.clockH .k{display:none!important}
+  .clockH{flex-direction:row;justify-content:center;gap:16px;padding:10px 14px;text-align:left}
+  .clockH .ctext{align-items:flex-start}
+  .aclock{width:88px;max-width:none}
+  .clock{font-size:34px}.clock small{font-size:14px}
+  .date{font-size:13px}
+  .speedH svg.gauge{width:100%}
+  .stats .v{font-size:15px}
+  .wxH{padding:10px 12px;gap:8px}
+  .wxIcon{width:44px;height:44px}.wxT{font-size:38px}
+  .hr{flex:1 0 42px}
+  .musicH{padding:10px 12px}
+  .mlogo{width:48px;height:48px;border-radius:13px}.mlogo svg{width:24px;height:24px}
+  .play{width:44px;height:44px}
+  .mt b{font-size:16px}
+  .dest{padding:6px 12px 6px 6px;border-radius:15px}.dest .di{width:30px;height:30px;border-radius:9px}
+  .dest b{font-size:14px}.dest span{font-size:11px}
+  .dest.add,.tripBtn{display:none}
+}
+@media (max-width:420px){.wxR .wxS{display:none}.hr:nth-child(n+6){display:none}.stats{grid-template-columns:repeat(3,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -420,7 +455,7 @@ const DEFAULT_APPS=[
 const DEFAULT_RAIL=['Waze','Google Maps','Spotify','Disney+','Podcasts','TV','Llamar a casa'];
 const NAME_GLYPH={'waze':'nav','podcasts':'mic','radio en vivo':'radio','fotos':'photo','car scanner':'gauge','cámara reversa':'camera','llamar a casa':'phone'};
 const DEFAULT_DESTS=[{n:'Casa',a:''},{n:'UPEC',a:'Universidad Politécnica Estatal del Carchi, Tulcán'},{n:'Gasolinera',a:'gasolinera'}];
-const DEFAULT_S={limit:90,kmpg:40,nav:'waze',odo:0,svcAt:0,svcEvery:5000,autoNight:true,nightFrom:18,nightTo:6,weather:true,music:'Spotify',rail:DEFAULT_RAIL.slice(),center:'map'};
+const DEFAULT_S={limit:90,kmpg:40,nav:'google',odo:0,svcAt:0,svcEvery:5000,autoNight:true,nightFrom:18,nightTo:6,weather:true,music:'Spotify',rail:DEFAULT_RAIL.slice(),center:'car'};
 const MAX_FAV=12,MAX_RAIL=7;
 
 let apps=store.get('g01.apps',null);
@@ -439,7 +474,8 @@ if(apps){
 let dests=store.get('g01.dests',null)||DEFAULT_DESTS.map(d=>({...d}));
 const S=Object.assign({},DEFAULT_S,store.get('g01.s',{}));
 if(ver<3)S.rail=DEFAULT_RAIL.slice();
-store.set('g01.ver',3);
+if(ver<4){S.center='car';S.nav='google'}
+store.set('g01.ver',4);
 let driven=store.get('g01.driven',0);
 let trip=store.get('g01.trip',{dist:0,moving:0,max:0});
 let view=store.get('g01.view','panel');
@@ -707,6 +743,9 @@ function renderSettings(){
     <div class="row2">
       <div class="field"><label for="sNight">Modo noche automático</label>${sel('sNight',[['1','Activado'],['0','Desactivado']],S.autoNight?'1':'0')}</div>
       <div class="field"><label>Horario de noche</label><div class="row2">${sel('sNF',Array.from({length:24},(_,i)=>[i,`Desde ${i}:00`]),S.nightFrom)}${sel('sNT',Array.from({length:24},(_,i)=>[i,`Hasta ${i}:00`]),S.nightTo)}</div></div></div>
+    <div class="field"><label>Pantalla dividida con Google Maps</label>
+      <p class="hint">1. Abre G01. 2. Toca los tres puntos (•••) arriba al centro y elige <b>Split View</b> (el cuadro dividido en dos). 3. Toca <b>Google Maps</b> en tu pantalla de inicio o en el Dock.
+      Arrastra la barra del medio para que G01 quede en un tercio o en la mitad. El iPad recuerda la pareja: si abres G01 desde el selector de apps, vuelve junto a Google Maps. Al tocar un destino, la ruta se abre en Google Maps.</p></div>
     <div class="field"><label for="sCenter">Tarjeta central</label>${sel('sCenter',[['map','Mapa en vivo con rutas'],['car','Auto en 3D']],S.center)}</div>
     <div class="row2"><button class="sm" id="demoBtn">${demo?'Detener demostración':'Probar con demostración'}</button><button class="sm del" id="resetAll">Restablecer todo</button></div>
     <p class="hint" id="resetHint" hidden>Toca otra vez "Restablecer todo" para confirmar. Se borran tus apps, destinos y ajustes.</p>`;

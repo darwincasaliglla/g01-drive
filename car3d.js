@@ -178,7 +178,7 @@
     let last = 0, paused = false;
     function loop(t) {
       requestAnimationFrame(loop);
-      if (paused || document.hidden || t - last < 33) return;
+      if (paused || document.hidden || !el.clientWidth || t - last < 33) return;
       last = t; ctl.update(); renderer.render(scene, camera);
     }
     requestAnimationFrame(loop);
