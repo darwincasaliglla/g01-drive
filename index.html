@@ -49,17 +49,23 @@ svg.g{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 /* Estructura */
 .main{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px}
 .view{min-height:0;min-width:0}
-.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) minmax(0,.88fr);gap:12px;height:100%}
+.panel{display:grid;grid-template-columns:minmax(0,.98fr) minmax(0,1.04fr) minmax(0,.98fr);gap:12px;height:100%}
 .card{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r);min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 .half{min-height:0;min-width:0;position:relative}
 .half+.half{border-top:1px solid var(--stroke)}
 .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 
 /* Tarjeta 1: reloj + velocímetro */
-.clockH{padding:16px 18px 14px;flex:none}
-.clock{font-size:76px;font-weight:200;letter-spacing:-.03em;line-height:.95}
-.date{color:var(--dim);font-size:16px;margin-top:6px}
+.clockH{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px}
+.aclock{width:46%;max-width:176px;aspect-ratio:1;flex:none;filter:drop-shadow(0 10px 24px rgba(0,0,0,.5))}
+.aclock svg{width:100%;height:100%;display:block}
+.ctext{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.clock{font-size:46px;font-weight:300;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.clock small{font-size:17px;font-weight:500;letter-spacing:0;margin-left:5px;color:var(--dim)}
+.date{color:var(--fg);font-size:15px;font-weight:500;margin-top:4px}
 .date::first-letter{text-transform:uppercase}
+.sun{font-size:12.5px;color:var(--dim);line-height:1.55;margin-top:4px;white-space:nowrap}
+.sun b{color:var(--fg);font-weight:500}
 .gpsPill{position:absolute;top:12px;right:14px;z-index:1;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);background:var(--glass2);border-radius:999px;padding:5px 10px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--faint)}
 .dot.ok{background:var(--green)}.dot.warn{background:var(--amber)}.dot.bad{background:var(--red)}
@@ -71,7 +77,7 @@ svg.g{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .v small{font-size:11px;color:var(--dim);margin-left:2px;font-weight:400}
 
 /* Tarjeta 2: auto 3D + música */
-.carH{flex:1.25}
+.carH{flex:1.25;background:radial-gradient(ellipse 85% 55% at 50% 72%,rgba(100,210,255,.12),rgba(0,0,0,0) 70%)}
 .car3d{position:absolute;inset:0}
 .carTag{position:absolute;left:18px;top:16px;pointer-events:none}
 .carTag b{display:block;font-size:20px;font-weight:600;letter-spacing:.02em}
@@ -96,18 +102,40 @@ svg.g{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .msrc button[aria-pressed="true"]{background:var(--fg);color:#000}
 
 /* Tarjeta 3: clima + apps */
-.wxH{flex:none;padding:16px 18px 14px;display:flex;flex-direction:column;gap:4px}
+.wxH{flex:none;padding:14px 16px 12px;display:flex;flex-direction:column;gap:10px;
+  background:linear-gradient(180deg,rgba(120,150,190,.16),rgba(120,150,190,0))}
 .wxTop{display:flex;align-items:center;gap:10px}
-.wxIcon{width:74px;height:74px;flex:none}
-.wxT{font-size:58px;font-weight:200;line-height:1;letter-spacing:-.02em}
-.wxD{font-size:16px;font-weight:500}
-.wxS{font-size:13px;color:var(--dim);display:flex;gap:12px;flex-wrap:wrap}
+.wxIcon{width:58px;height:58px;flex:none}
+.wxT{font-size:50px;font-weight:200;line-height:1;letter-spacing:-.02em}
+.wxR{margin-left:auto;text-align:right;min-width:0}
+.wxD{font-size:15px;font-weight:600}
+.wxS{font-size:12.5px;color:var(--dim)}
 .wxS b{color:var(--fg);font-weight:500}
-.appsH{flex:1;overflow-y:auto;padding:14px 10px 12px}
+.wxSum{font-size:12.5px;color:var(--fg);opacity:.85;line-height:1.35;padding-bottom:8px;border-bottom:1px solid var(--stroke)}
+.hours{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.hours::-webkit-scrollbar{display:none}
+.hr{flex:0 0 48px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}
+.hr .h{color:var(--dim);white-space:nowrap;font-size:11px}
+.hr .i{width:26px;height:26px}
+.hr .p{color:#64d2ff;font-size:10.5px;font-weight:600;height:13px}
+.hr .t{font-weight:500;font-size:14px}
+.days{display:flex;flex-direction:column;border-top:1px solid var(--stroke);padding-top:4px}
+.dy{display:grid;grid-template-columns:36px 54px 28px 1fr 28px;align-items:center;gap:6px;height:30px;font-size:14px}
+.dy+.dy{border-top:1px solid rgba(255,255,255,.05)}
+.dy .n{font-weight:500}
+.dy .ic{display:flex;align-items:center;gap:3px}
+.dy .ic svg{width:24px;height:24px;flex:none}
+.dy .ic i{font-style:normal;font-size:11px;font-weight:700;color:#64d2ff}
+.dy .mn{color:var(--dim);text-align:right}
+.dy .mx{text-align:right}
+.bar{position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.1)}
+.bar i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#5ac8fa,#a8e063,#ffd60a)}
+.bar b{position:absolute;top:-2px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #000;transform:translateX(-50%)}
+.appsH{flex:1;overflow-y:auto;padding:12px 8px 10px}
 .agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 4px;align-content:start}
 .qa{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;transition:transform .12s}
 .qa:active{transform:scale(.92)}
-.qa .ico{width:58px;height:58px;border-radius:15px}
+.qa .ico{width:54px;height:54px;border-radius:14px}
 .qa span{font-size:11.5px;color:var(--dim);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .ico{display:grid;place-items:center;color:#fff;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 16px rgba(0,0,0,.35)}
@@ -203,8 +231,21 @@ input,select{font:inherit;font-size:17px;color:var(--fg);background:#2c2c2e;bord
         <!-- Tarjeta 1 -->
         <div class="card c1">
           <div class="half clockH">
-            <div class="clock num" id="clock">--:--</div>
-            <div class="date" id="date">&nbsp;</div>
+            <div class="aclock" aria-hidden="true"><svg viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="97" fill="#fff"/>
+              <g id="aNums" font-family="var(--f)" font-size="21" font-weight="500" fill="#000" text-anchor="middle"></g>
+              <line id="hH" x1="100" y1="100" x2="100" y2="52" stroke="#000" stroke-width="7" stroke-linecap="round"/>
+              <line id="hM" x1="100" y1="100" x2="100" y2="26" stroke="#000" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="100" cy="100" r="5.5" fill="#000"/>
+              <line id="hS" x1="100" y1="116" x2="100" y2="20" stroke="#30d158" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="100" cy="100" r="2.6" fill="#30d158"/>
+            </svg></div>
+            <div class="ctext">
+              <div class="k" id="cPlace">Tulcán</div>
+              <div class="clock num" id="clock">--:--</div>
+              <div class="date" id="date">&nbsp;</div>
+              <div class="sun num" id="sun">Amanecer: <b>—</b><br>Atardecer: <b>—</b></div>
+            </div>
           </div>
           <div class="half speedH">
             <div class="gpsPill"><i class="dot" id="gpsDot"></i><span id="gps">GPS</span></div>
@@ -251,9 +292,11 @@ input,select{font:inherit;font-size:17px;color:var(--fg);background:#2c2c2e;bord
         <div class="card c3">
           <div class="half wxH">
             <div class="k" id="wxPlace">Clima</div>
-            <div class="wxTop"><span class="wxIcon" id="wxIcon"></span><div class="wxT num" id="wxT">--°</div></div>
-            <div class="wxD" id="wxD">Cargando…</div>
-            <div class="wxS num" id="wxS"></div>
+            <div class="wxTop"><span class="wxIcon" id="wxIcon"></span><div class="wxT num" id="wxT">--°</div>
+              <div class="wxR"><div class="wxD" id="wxD">Cargando…</div><div class="wxS num" id="wxS"></div></div></div>
+            <div class="wxSum" id="wxSum">&nbsp;</div>
+            <div class="hours num" id="wxHours"></div>
+            <div class="days num" id="wxDays"></div>
           </div>
           <div class="half appsH"><div class="agrid" id="quick"></div></div>
         </div>
@@ -450,9 +493,17 @@ $('homeBtn').onclick=()=>setView(view==='panel'?'apps':'panel');
 
 /* ---------- Reloj y noche ---------- */
 let manualNight=null;
+$('aNums').innerHTML=Array.from({length:12},(_,i)=>{const n=i+1,a=n*Math.PI/6;return`<text x="${100+75*Math.sin(a)}" y="${100-75*Math.cos(a)+7.5}">${n}</text>`}).join('');
+function hands(){
+  const d=new Date(),ms=d.getMilliseconds()/1000,sec=d.getSeconds()+ms,min=d.getMinutes()+sec/60,hr=(d.getHours()%12)+min/60;
+  $('hS').setAttribute('transform',`rotate(${sec*6} 100 100)`);
+  $('hM').setAttribute('transform',`rotate(${min*6} 100 100)`);
+  $('hH').setAttribute('transform',`rotate(${hr*30} 100 100)`);
+}
+hands();setInterval(()=>{if(!document.hidden&&view==='panel')hands()},200);
 function tick(){
   const d=new Date();
-  $('clock').textContent=d.toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit',hour12:false});
+  $('clock').innerHTML=`${d.getHours()%12||12}:${String(d.getMinutes()).padStart(2,'0')}<small>${d.getHours()<12?'a. m.':'p. m.'}</small>`;
   $('date').textContent=d.toLocaleDateString('es-EC',{weekday:'long',day:'numeric',month:'long'});
   const h=d.getHours(),autoN=S.autoNight&&(S.nightFrom>S.nightTo?(h>=S.nightFrom||h<S.nightTo):(h>=S.nightFrom&&h<S.nightTo));
   const on=manualNight===null?autoN:manualNight;
@@ -545,27 +596,56 @@ function wxSvg(k){
   };
   return `<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">${map[k]||map.cloud}</svg>`;
 }
+const hLabel=t=>{const h=+t.slice(11,13);return (h%12||12)+(h<12?' a. m.':' p. m.')};
+const dName=(t,i)=>{if(i===0)return'Hoy';const s=new Date(t+'T12:00').toLocaleDateString('es-EC',{weekday:'short'}).replace('.','');return s.charAt(0).toUpperCase()+s.slice(1)};
 async function loadWeather(force){
   if(!S.weather)return;
   if(!force&&Date.now()-wxAt<15*60e3)return;
   const p=pos||TULCAN;
-  if(!navigator.onLine){showWx(store.get('g01.wx',null),true);return}
+  if(!navigator.onLine){showWx(store.get('g01.wx2',null),true);return}
   wxAt=Date.now();
   try{
-    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&current=temperature_2m,apparent_temperature,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=auto`);
-    const j=await r.json();
-    const w={t:j.current.temperature_2m,f:j.current.apparent_temperature,c:j.current.weather_code,d:j.current.is_day,
-      mx:j.daily.temperature_2m_max[0],mn:j.daily.temperature_2m_min[0],pp:j.daily.precipitation_probability_max[0],at:Date.now(),here:!!pos};
-    store.set('g01.wx',w);showWx(w,false);
-  }catch(e){showWx(store.get('g01.wx',null),true)}
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}`+
+      `&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_gusts_10m`+
+      `&hourly=temperature_2m,weather_code,precipitation_probability,is_day`+
+      `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max,sunrise,sunset&forecast_days=6&timezone=auto`);
+    const j=await r.json(),c=j.current,H=j.hourly,D=j.daily;
+    let i0=H.time.findIndex(t=>t.slice(0,13)===c.time.slice(0,13));if(i0<0)i0=0;
+    const w={t:c.temperature_2m,f:c.apparent_temperature,c:c.weather_code,d:c.is_day,g:c.wind_gusts_10m,here:!!pos,at:Date.now(),
+      h:H.time.slice(i0,i0+12).map((t,k)=>({t,tp:H.temperature_2m[i0+k],c:H.weather_code[i0+k],p:H.precipitation_probability[i0+k],d:H.is_day[i0+k]})),
+      dd:D.time.map((t,k)=>({t,c:D.weather_code[k],mx:D.temperature_2m_max[k],mn:D.temperature_2m_min[k],p:D.precipitation_probability_max[k],g:D.wind_gusts_10m_max[k],sr:D.sunrise[k],ss:D.sunset[k]}))};
+    store.set('g01.wx2',w);showWx(w,false);
+  }catch(e){showWx(store.get('g01.wx2',null),true)}
 }
 function showWx(w,old){
-  if(!w){$('wxD').textContent='Sin datos del clima';$('wxIcon').innerHTML=wxSvg('cloud');return}
+  if(!w||!w.dd){$('wxD').textContent=navigator.onLine?'Cargando…':'Sin datos del clima';$('wxIcon').innerHTML=wxSvg('cloud');return}
+  const td=w.dd[0];
   $('wxIcon').innerHTML=wxSvg(wxKind(w.c,w.d));
   $('wxT').textContent=Math.round(w.t)+'°';
   $('wxD').textContent=WXD[w.c]||'—';
-  $('wxPlace').textContent=(w.here?'Clima aquí':'Clima en Tulcán')+(old?' · sin conexión':'');
-  $('wxS').innerHTML=`<span>Máx <b>${Math.round(w.mx)}°</b></span><span>Mín <b>${Math.round(w.mn)}°</b></span><span>Lluvia <b>${w.pp??0}%</b></span><span>Sensación <b>${Math.round(w.f)}°</b></span>`;
+  $('wxS').innerHTML=`Máx <b>${Math.round(td.mx)}°</b> · Mín <b>${Math.round(td.mn)}°</b><br>Sensación <b>${Math.round(w.f)}°</b>`;
+  const place=w.here?'Tu ubicación':'Tulcán';
+  $('wxPlace').textContent=place+(old?' · sin conexión':'');
+  $('cPlace').textContent=w.here?'Hoy':'Tulcán · hoy';
+  // Resumen
+  const rainNow=wxKind(w.c,1)==='rain'||wxKind(w.c,1)==='storm';
+  const nx=w.h.slice(1).find(x=>x.p>=40);
+  let sum=rainNow?'Lluvia en este momento.':nx?`Pronóstico de lluvia hacia las ${hLabel(nx.t)}.`:'Sin lluvia prevista en las próximas horas.';
+  const gust=Math.round(Math.max(w.g||0,td.g||0));if(gust)sum+=` Ráfagas de viento de hasta ${gust} km/h.`;
+  $('wxSum').textContent=sum;
+  // Por horas
+  $('wxHours').innerHTML=w.h.slice(0,8).map((x,k)=>`<div class="hr"><span class="h">${k?hLabel(x.t):'Ahora'}</span><span class="i">${wxSvg(wxKind(x.c,x.d))}</span>
+    <span class="p">${x.p>=20?x.p+'%':''}</span><span class="t">${Math.round(k?x.tp:w.t)}°</span></div>`).join('');
+  // Por días
+  const days=w.dd.slice(0,5),gmn=Math.min(...days.map(x=>x.mn)),gmx=Math.max(...days.map(x=>x.mx)),span=Math.max(1,gmx-gmn);
+  $('wxDays').innerHTML=days.map((x,k)=>`<div class="dy"><span class="n">${dName(x.t,k)}</span>
+    <span class="ic">${wxSvg(wxKind(x.c,1))}${x.p>=20?`<i>${x.p}%</i>`:''}</span>
+    <span class="mn">${Math.round(x.mn)}°</span>
+    <span class="bar"><i style="left:${(x.mn-gmn)/span*100}%;width:${(x.mx-x.mn)/span*100}%"></i>${k===0?`<b style="left:${Math.min(100,Math.max(0,(w.t-gmn)/span*100))}%"></b>`:''}</span>
+    <span class="mx">${Math.round(x.mx)}°</span></div>`).join('');
+  // Amanecer y atardecer en la tarjeta del reloj
+  const tm=t=>hLabel(t).replace(/^(\d+)/,(m)=>m+':'+t.slice(14,16));
+  if(td.sr&&td.ss)$('sun').innerHTML=`Amanecer: <b>${tm(td.sr)}</b><br>Atardecer: <b>${tm(td.ss)}</b>`;
 }
 setInterval(()=>loadWeather(false),60e3);
 
@@ -649,7 +729,7 @@ function bindSettings(){
   on('sNT','change',e=>{S.nightTo=+e.target.value;saveAll();tick()});
   on('demoBtn','click',toggleDemo);
   on('resetAll','click',()=>{if(!resetArmed){resetArmed=true;$('resetHint').hidden=false;return}
-    try{['g01.apps','g01.dests','g01.s','g01.trip','g01.driven','g01.tab','g01.view','g01.ver','g01.wx','g01.pos'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()});
+    try{['g01.apps','g01.dests','g01.s','g01.trip','g01.driven','g01.tab','g01.view','g01.ver','g01.wx','g01.wx2','g01.pos'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()});
   all('[data-del]',b=>b.onclick=()=>{const a=apps[+b.dataset.del];S.rail=S.rail.filter(n=>n!==a.n);apps.splice(+b.dataset.del,1);saveAll();renderSettings()});
   all('[data-up]',b=>b.onclick=()=>{const i=+b.dataset.up;if(i>0){[apps[i-1],apps[i]]=[apps[i],apps[i-1]];saveAll();renderSettings()}});
   all('[data-fav]',b=>b.onclick=()=>{const a=apps[+b.dataset.fav];
@@ -689,7 +769,7 @@ function toggleDemo(){
 try{car=window.G01Car&&G01Car.mount($('car3d'))}catch(e){car=null}
 if(!car)$('car3d').innerHTML='<div class="carFallback">El modelo 3D no pudo cargarse en este dispositivo.</div>';
 setView(view==='apps'?'apps':'panel');renderAll();tick();setInterval(tick,1000);
-showWx(store.get('g01.wx',null),!navigator.onLine);loadWeather(true);loadIcons();
+showWx(store.get('g01.wx2',null),!navigator.onLine);loadWeather(true);loadIcons();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>

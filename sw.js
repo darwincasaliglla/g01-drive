@@ -1,5 +1,5 @@
 // Guarda la app en el iPad para que abra sin internet.
-const CACHE = 'g01-drive-v4';
+const CACHE = 'g01-drive-v5';
 const FILES = ['./', 'index.html', 'car3d.js', 'vendor/three.min.js', 'vendor/OrbitControls.js', 'vendor/RoomEnvironment.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
