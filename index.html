@@ -36,7 +36,7 @@ svg.g{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .shell{height:100%;display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px}
 
 /* Barra lateral */
-.rail{display:flex;flex-direction:column;align-items:center;gap:9px;padding-block:9px;background:var(--glass);border:1px solid var(--stroke);border-radius:26px;min-height:0;overflow:hidden}
+.rail{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding-block:9px;background:var(--glass);border:1px solid var(--stroke);border-radius:26px;min-height:0;overflow:hidden}
 .rail .sep{width:36px;height:1px;background:var(--stroke);flex:none}
 .rbtn{width:56px;height:56px;flex:none;border-radius:15px;display:grid;place-items:center;color:#fff;position:relative;overflow:hidden;transition:transform .12s}
 .rbtn:active{transform:scale(.9)}
@@ -56,21 +56,22 @@ svg.g{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 
 /* Tarjeta 1: reloj + velocímetro */
-.clockH{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px}
-.aclock{width:46%;max-width:176px;aspect-ratio:1;flex:none;filter:drop-shadow(0 10px 24px rgba(0,0,0,.5))}
+.clockH{flex:none;display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 18px 14px;text-align:center}
+.aclock{width:168px;max-width:62%;aspect-ratio:1;flex:none;filter:drop-shadow(0 10px 24px rgba(0,0,0,.5))}
 .aclock svg{width:100%;height:100%;display:block}
-.ctext{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ctext{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}
 .clock{font-size:46px;font-weight:300;letter-spacing:-.02em;line-height:1;white-space:nowrap}
 .clock small{font-size:17px;font-weight:500;letter-spacing:0;margin-left:5px;color:var(--dim)}
-.date{color:var(--fg);font-size:15px;font-weight:500;margin-top:4px}
+.date{color:var(--fg);font-size:15px;font-weight:500;margin-top:2px}
 .date::first-letter{text-transform:uppercase}
-.sun{font-size:12.5px;color:var(--dim);line-height:1.55;margin-top:4px;white-space:nowrap}
+.sun{font-size:12.5px;color:var(--dim);margin-top:2px;white-space:nowrap}
 .sun b{color:var(--fg);font-weight:500}
-.gpsPill{position:absolute;top:12px;right:14px;z-index:1;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);background:var(--glass2);border-radius:999px;padding:5px 10px}
+.gpsPill{position:absolute;top:10px;right:12px;z-index:1;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);background:var(--glass2);border-radius:999px;padding:5px 10px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--faint)}
 .dot.ok{background:var(--green)}.dot.warn{background:var(--amber)}.dot.bad{background:var(--red)}
-.speedH{flex:1;display:flex;flex-direction:column;padding:6px 14px 12px}
-.speedH svg.gauge{flex:1;min-height:0;width:100%}
+.speedH{flex:1;display:flex;flex-direction:column;align-items:center;padding:4px 14px 10px}
+.speedH svg.gauge{flex:1;min-height:0;width:86%}
+.speedH .stats{width:100%}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 6px;padding-top:8px;border-top:1px solid var(--stroke)}
 .stats div{min-width:0}
 .v{font-size:18px;font-weight:500;margin-top:1px}
@@ -79,7 +80,7 @@ svg.g{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 /* Tarjeta 2: auto 3D + música */
 .carH{flex:1.25;background:radial-gradient(ellipse 85% 55% at 50% 72%,rgba(100,210,255,.12),rgba(0,0,0,0) 70%)}
 .car3d{position:absolute;inset:0}
-.carTag{position:absolute;left:18px;top:16px;pointer-events:none}
+.carTag{position:absolute;left:0;right:0;top:16px;text-align:center;pointer-events:none}
 .carTag b{display:block;font-size:20px;font-weight:600;letter-spacing:.02em}
 .carTag span{font-size:12px;color:var(--dim)}
 .carHint{position:absolute;right:16px;bottom:12px;font-size:12px;color:var(--faint);pointer-events:none}
@@ -144,6 +145,8 @@ svg.g{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 
 /* Destinos */
 .dock{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
+.dock>:first-child{margin-left:auto}
+.dock>:last-child{margin-right:auto}
 .dock::-webkit-scrollbar{display:none}
 .dest{flex:0 0 auto;display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--stroke);border-radius:18px;padding:9px 16px 9px 9px;text-align:left}
 .dest .di{width:36px;height:36px;border-radius:11px;background:var(--blue);display:grid;place-items:center;color:#fff}
@@ -151,7 +154,7 @@ svg.g{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .dest b{display:block;font-size:15px;font-weight:600}
 .dest span{font-size:12px;color:var(--dim)}
 .dest.add{color:var(--dim);border-style:dashed;padding:9px 18px}
-.tripBtn{margin-left:auto;flex:0 0 auto;font-size:13px;color:var(--cyan);background:var(--glass);border:1px solid var(--stroke);border-radius:18px;padding:9px 16px}
+.tripBtn{flex:0 0 auto;font-size:13px;color:var(--cyan);background:var(--glass);border:1px solid var(--stroke);border-radius:18px;padding:9px 16px}
 
 /* Vista de todas las apps */
 .apps{height:100%;overflow-y:auto;padding:8px 4px}
@@ -220,7 +223,7 @@ input,select{font:inherit;font-size:17px;color:var(--fg);background:#2c2c2e;bord
     <button class="rbtn plain" id="homeBtn" aria-pressed="false" aria-label="Ver todas las apps"></button>
     <div class="sep"></div>
     <div id="recents" style="display:contents"></div>
-    <div class="grow"></div>
+    <div class="sep"></div>
     <button class="rbtn plain" id="nightBtn" aria-pressed="false" aria-label="Modo noche"></button>
     <button class="rbtn plain" id="setBtn" aria-label="Ajustes"></button>
   </nav>
@@ -231,6 +234,7 @@ input,select{font:inherit;font-size:17px;color:var(--fg);background:#2c2c2e;bord
         <!-- Tarjeta 1 -->
         <div class="card c1">
           <div class="half clockH">
+            <div class="k" id="cPlace">Tulcán · hoy</div>
             <div class="aclock" aria-hidden="true"><svg viewBox="0 0 200 200">
               <circle cx="100" cy="100" r="97" fill="#fff"/>
               <g id="aNums" font-family="var(--f)" font-size="21" font-weight="500" fill="#000" text-anchor="middle"></g>
@@ -241,10 +245,9 @@ input,select{font:inherit;font-size:17px;color:var(--fg);background:#2c2c2e;bord
               <circle cx="100" cy="100" r="2.6" fill="#30d158"/>
             </svg></div>
             <div class="ctext">
-              <div class="k" id="cPlace">Tulcán</div>
               <div class="clock num" id="clock">--:--</div>
               <div class="date" id="date">&nbsp;</div>
-              <div class="sun num" id="sun">Amanecer: <b>—</b><br>Atardecer: <b>—</b></div>
+              <div class="sun num" id="sun">Amanecer <b>—</b> · Atardecer <b>—</b></div>
             </div>
           </div>
           <div class="half speedH">
@@ -275,8 +278,7 @@ input,select{font:inherit;font-size:17px;color:var(--fg);background:#2c2c2e;bord
         <div class="card c2">
           <div class="half carH">
             <div class="car3d" id="car3d"></div>
-            <div class="carTag"><b>SWM G01</b><span>Gris</span></div>
-            <div class="carHint">Desliza para girar · pellizca para acercar</div>
+            <div class="carTag"><b>SWM G01</b></div>
           </div>
           <div class="half musicH">
             <div class="mrow">
@@ -291,7 +293,7 @@ input,select{font:inherit;font-size:17px;color:var(--fg);background:#2c2c2e;bord
         <!-- Tarjeta 3 -->
         <div class="card c3">
           <div class="half wxH">
-            <div class="k" id="wxPlace">Clima</div>
+            <div class="k" id="wxPlace" style="text-align:center">Clima</div>
             <div class="wxTop"><span class="wxIcon" id="wxIcon"></span><div class="wxT num" id="wxT">--°</div>
               <div class="wxR"><div class="wxD" id="wxD">Cargando…</div><div class="wxS num" id="wxS"></div></div></div>
             <div class="wxSum" id="wxSum">&nbsp;</div>
@@ -637,7 +639,7 @@ function showWx(w,old){
   $('wxHours').innerHTML=w.h.slice(0,8).map((x,k)=>`<div class="hr"><span class="h">${k?hLabel(x.t):'Ahora'}</span><span class="i">${wxSvg(wxKind(x.c,x.d))}</span>
     <span class="p">${x.p>=20?x.p+'%':''}</span><span class="t">${Math.round(k?x.tp:w.t)}°</span></div>`).join('');
   // Por días
-  const days=w.dd.slice(0,5),gmn=Math.min(...days.map(x=>x.mn)),gmx=Math.max(...days.map(x=>x.mx)),span=Math.max(1,gmx-gmn);
+  const days=w.dd.slice(0,2),gmn=Math.min(...days.map(x=>x.mn)),gmx=Math.max(...days.map(x=>x.mx)),span=Math.max(1,gmx-gmn);
   $('wxDays').innerHTML=days.map((x,k)=>`<div class="dy"><span class="n">${dName(x.t,k)}</span>
     <span class="ic">${wxSvg(wxKind(x.c,1))}${x.p>=20?`<i>${x.p}%</i>`:''}</span>
     <span class="mn">${Math.round(x.mn)}°</span>
@@ -645,7 +647,7 @@ function showWx(w,old){
     <span class="mx">${Math.round(x.mx)}°</span></div>`).join('');
   // Amanecer y atardecer en la tarjeta del reloj
   const tm=t=>hLabel(t).replace(/^(\d+)/,(m)=>m+':'+t.slice(14,16));
-  if(td.sr&&td.ss)$('sun').innerHTML=`Amanecer: <b>${tm(td.sr)}</b><br>Atardecer: <b>${tm(td.ss)}</b>`;
+  if(td.sr&&td.ss)$('sun').innerHTML=`Amanecer <b>${tm(td.sr)}</b> · Atardecer <b>${tm(td.ss)}</b>`;
 }
 setInterval(()=>loadWeather(false),60e3);
 
