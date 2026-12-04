@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <title>G01 Drive</title>
 <style>
 /* Concepto: unidad principal de auto. Barra lateral tipo CarPlay y tres tarjetas divididas:
@@ -84,6 +85,28 @@ svg.g{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .carTag b{display:block;font-size:20px;font-weight:600;letter-spacing:.02em}
 .carTag span{font-size:12px;color:var(--dim)}
 .carHint{position:absolute;right:16px;bottom:12px;font-size:12px;color:var(--faint);pointer-events:none}
+.mapBox{position:absolute;inset:0;background:#0b0f14}
+.leaflet-container{background:#0b0f14;font-family:var(--f)}
+.leaflet-control-attribution{background:rgba(0,0,0,.55)!important;color:rgba(255,255,255,.55)!important;font-size:9.5px!important}
+.leaflet-control-attribution a{color:rgba(255,255,255,.7)!important}
+.carMk{background:none;border:0}
+.carArrow{width:38px;height:38px;transition:transform .5s;filter:drop-shadow(0 3px 8px rgba(0,0,0,.6))}
+.carArrow svg{width:100%;height:100%}
+.mapHint{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:500;font-size:13px;font-weight:500;background:rgba(20,22,26,.85);border:1px solid var(--stroke);border-radius:999px;padding:7px 14px;white-space:nowrap;pointer-events:none}
+.navBan{position:absolute;left:12px;right:12px;top:12px;z-index:600;display:flex;align-items:center;gap:12px;background:#0f6b43;border-radius:18px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.nArrow{width:44px;height:44px;flex:none;display:grid;place-items:center}
+.nArrow svg{width:100%;height:100%}
+.navBan b{display:block;font-size:26px;font-weight:600;line-height:1.05}
+.navBan span{font-size:14px;display:block;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.navBar{position:absolute;left:12px;right:12px;bottom:22px;z-index:600;display:flex;align-items:center;gap:8px;background:rgba(20,22,26,.92);border:1px solid var(--stroke);border-radius:18px;padding:9px 10px 9px 14px}
+.nInfo{flex:1;min-width:0}
+.nInfo b{display:block;font-size:18px;font-weight:600;color:var(--green)}
+.nInfo span{display:block;font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navBar button{background:var(--glass2);border-radius:12px;padding:9px 11px;font-size:13px;font-weight:600;white-space:nowrap}
+.navBar #nEnd{background:var(--red);color:#fff}
+.mapBtns{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:550;display:flex;flex-direction:column;gap:8px}
+.mapBtns button{width:44px;height:44px;border-radius:13px;background:rgba(20,22,26,.9);border:1px solid var(--stroke);font-size:22px;display:grid;place-items:center}
+.mapBtns svg{width:22px;height:22px}
 .carFallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:14px;text-align:center;padding:20px}
 .musicH{flex:none;padding:14px 16px 14px;display:flex;flex-direction:column;gap:12px}
 .mrow{display:flex;align-items:center;gap:14px}
@@ -276,9 +299,17 @@ input,select{font:inherit;font-size:17px;color:var(--fg);background:#2c2c2e;bord
 
         <!-- Tarjeta 2 -->
         <div class="card c2">
-          <div class="half carH">
-            <div class="car3d" id="car3d"></div>
-            <div class="carTag"><b>SWM G01</b></div>
+          <div class="half carH" id="centerH">
+            <div class="mapBox" id="mapBox"></div>
+            <div class="car3d" id="car3d" hidden></div>
+            <div class="carTag" id="carTag" hidden><b>SWM G01</b></div>
+            <div class="mapHint" id="mapHint">Toca un destino para ver la ruta</div>
+            <div class="navBan" id="navBan" hidden><span class="nArrow" id="nArrow"></span><div style="min-width:0"><b class="num" id="nDist"></b><span id="nText"></span></div></div>
+            <div class="navBar" id="navBar" hidden><div class="nInfo num"><b id="nEta"></b><span id="nRem"></span></div><button id="nApp">Abrir en Waze</button><button id="nEnd">Terminar</button></div>
+            <div class="mapBtns" id="mapBtns">
+              <button id="mRec" aria-label="Centrar en mi auto" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 18-7-4-7 4z"/></svg></button>
+              <button id="mIn" aria-label="Acercar">+</button><button id="mOut" aria-label="Alejar">−</button>
+            </div>
           </div>
           <div class="half musicH">
             <div class="mrow">
@@ -319,10 +350,8 @@ input,select{font:inherit;font-size:17px;color:var(--fg);background:#2c2c2e;bord
   </div>
 </div>
 
-<script src="vendor/three.min.js"></script>
-<script src="vendor/OrbitControls.js"></script>
-<script src="vendor/RoomEnvironment.js"></script>
-<script src="car3d.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="navmap.js"></script>
 <script>
 (function(){
 'use strict';
@@ -391,7 +420,7 @@ const DEFAULT_APPS=[
 const DEFAULT_RAIL=['Waze','Google Maps','Spotify','Disney+','Podcasts','TV','Llamar a casa'];
 const NAME_GLYPH={'waze':'nav','podcasts':'mic','radio en vivo':'radio','fotos':'photo','car scanner':'gauge','cámara reversa':'camera','llamar a casa':'phone'};
 const DEFAULT_DESTS=[{n:'Casa',a:''},{n:'UPEC',a:'Universidad Politécnica Estatal del Carchi, Tulcán'},{n:'Gasolinera',a:'gasolinera'}];
-const DEFAULT_S={limit:90,kmpg:40,nav:'waze',odo:0,svcAt:0,svcEvery:5000,autoNight:true,nightFrom:18,nightTo:6,weather:true,music:'Spotify',rail:DEFAULT_RAIL.slice()};
+const DEFAULT_S={limit:90,kmpg:40,nav:'waze',odo:0,svcAt:0,svcEvery:5000,autoNight:true,nightFrom:18,nightTo:6,weather:true,music:'Spotify',rail:DEFAULT_RAIL.slice(),center:'map'};
 const MAX_FAV=12,MAX_RAIL=7;
 
 let apps=store.get('g01.apps',null);
@@ -478,7 +507,7 @@ function renderDests(){
   $('dests').innerHTML=dests.map((d,i)=>`<button class="dest" data-d="${i}"><span class="di">${svg('pin')}</span><span><b>${esc(d.n)}</b><span>${d.a?'Ir con '+nn:'Falta la dirección'}</span></span></button>`).join('')+
     `<button class="dest add" id="addDest">+ Destino</button><button class="tripBtn" id="resetTrip">Nuevo viaje</button>`;
 }
-function setView(v){view=v;store.set('g01.view',v);$('vPanel').hidden=v!=='panel';$('vApps').hidden=v!=='apps';renderRail();if(car)car.pause(v!=='panel')}
+function setView(v){view=v;store.set('g01.view',v);$('vPanel').hidden=v!=='panel';$('vApps').hidden=v!=='apps';renderRail();if(car)car.pause(v!=='panel');if(nav&&v==='panel')setTimeout(()=>nav.invalidate(),50)}
 function renderAll(){renderRail();renderQuick();renderMusic();renderApps();renderDests();render()}
 
 /* ---------- Eventos ---------- */
@@ -489,7 +518,8 @@ document.addEventListener('click',e=>{
   if(t.closest('#mLogoBtn')||t.closest('#playBtn')){const i=idx(S.music);if(i>=0)launch(i);return}
   if(t.closest('#addDest')){openSettings('dests');return}
   if(t.closest('#resetTrip')){trip={dist:0,moving:0,max:0};store.set('g01.trip',trip);render();toast('Viaje reiniciado');return}
-  const d=t.closest('[data-d]');if(d){const x=dests[+d.dataset.d];if(!x.a){openSettings('dests');toast('Escribe la dirección de '+x.n);return}navTo(x.a)}
+  const d=t.closest('[data-d]');if(d){const x=dests[+d.dataset.d];if(!x.a){openSettings('dests');toast('Escribe la dirección de '+x.n);return}
+    if(nav&&S.center==='map'&&view==='panel'){$('mapHint').textContent='Calculando ruta a '+x.n+'…';$('mapHint').hidden=false;nav.routeTo(x)}else navTo(x.a)}
 });
 $('homeBtn').onclick=()=>setView(view==='panel'?'apps':'panel');
 
@@ -562,9 +592,12 @@ function onPos(p){
   speed=v==null||v<2?0:v;trip.max=Math.max(trip.max,speed);
   if(c.altitude!=null)$('alt').innerHTML=`${fmt(c.altitude)}<small>m</small>`;
   if(speed>5&&c.heading!=null&&!isNaN(c.heading))heading=c.heading;
+  else if(speed>5&&last&&hav(last,cur)>0.005)heading=bearing(last,cur);
+  if(nav)nav.setPos({lat:cur.lat,lon:cur.lon,heading:speed>5?heading:null});
   const first=!pos||hav(pos,cur)>5;last=cur;pos=cur;render();
   if(first){store.set('g01.pos',{lat:cur.lat,lon:cur.lon});loadWeather(true)}
 }
+function bearing(a,b){const t=Math.PI/180,y=Math.sin((b.lon-a.lon)*t)*Math.cos(b.lat*t),x=Math.cos(a.lat*t)*Math.sin(b.lat*t)-Math.sin(a.lat*t)*Math.cos(b.lat*t)*Math.cos((b.lon-a.lon)*t);return(Math.atan2(y,x)/t+360)%360}
 function onErr(e){setGps(e.code===1?'GPS sin permiso':'Sin GPS','bad')}
 if('geolocation' in navigator)navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
 else onErr({code:2});
@@ -674,6 +707,7 @@ function renderSettings(){
     <div class="row2">
       <div class="field"><label for="sNight">Modo noche automático</label>${sel('sNight',[['1','Activado'],['0','Desactivado']],S.autoNight?'1':'0')}</div>
       <div class="field"><label>Horario de noche</label><div class="row2">${sel('sNF',Array.from({length:24},(_,i)=>[i,`Desde ${i}:00`]),S.nightFrom)}${sel('sNT',Array.from({length:24},(_,i)=>[i,`Hasta ${i}:00`]),S.nightTo)}</div></div></div>
+    <div class="field"><label for="sCenter">Tarjeta central</label>${sel('sCenter',[['map','Mapa en vivo con rutas'],['car','Auto en 3D']],S.center)}</div>
     <div class="row2"><button class="sm" id="demoBtn">${demo?'Detener demostración':'Probar con demostración'}</button><button class="sm del" id="resetAll">Restablecer todo</button></div>
     <p class="hint" id="resetHint" hidden>Toca otra vez "Restablecer todo" para confirmar. Se borran tus apps, destinos y ajustes.</p>`;
   if(stab==='apps'){const ea=editing>=0?apps[editing]:null;
@@ -730,6 +764,7 @@ function bindSettings(){
   on('sNF','change',e=>{S.nightFrom=+e.target.value;saveAll();tick()});
   on('sNT','change',e=>{S.nightTo=+e.target.value;saveAll();tick()});
   on('demoBtn','click',toggleDemo);
+  on('sCenter','change',e=>{S.center=e.target.value;saveAll();setupCenter()});
   on('resetAll','click',()=>{if(!resetArmed){resetArmed=true;$('resetHint').hidden=false;return}
     try{['g01.apps','g01.dests','g01.s','g01.trip','g01.driven','g01.tab','g01.view','g01.ver','g01.wx','g01.wx2','g01.pos'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()});
   all('[data-del]',b=>b.onclick=()=>{const a=apps[+b.dataset.del];S.rail=S.rail.filter(n=>n!==a.n);apps.splice(+b.dataset.del,1);saveAll();renderSettings()});
@@ -750,7 +785,7 @@ function bindSettings(){
     else{const pal=['#0a84ff','#30d158','#ff9f0a','#bf5af2','#ff453a','#64d2ff'];apps.push({n,c,u,g,col:pal[apps.length%pal.length],f:0});ni=apps.length-1}
     saveAll();
     if(ni>=0&&navigator.onLine){picking=ni;renderSettings();pickSearch();toast('Elige su logo')}else{renderSettings();toast('Guardado')}});
-  dests.forEach((d,i)=>{on('dn'+i,'input',e=>{d.n=e.target.value;saveAll()});on('da'+i,'input',e=>{d.a=e.target.value;saveAll()})});
+  dests.forEach((d,i)=>{on('dn'+i,'input',e=>{d.n=e.target.value;saveAll()});on('da'+i,'input',e=>{d.a=e.target.value;delete d.lat;delete d.lon;saveAll()})});
   all('[data-ddel]',b=>b.onclick=()=>{dests.splice(+b.dataset.ddel,1);saveAll();renderSettings()});
   on('dAdd','click',()=>{dests.push({n:'Nuevo',a:''});saveAll();renderSettings()});
   const numF=(id,k)=>on(id,'input',e=>{S[k]=parseFloat(e.target.value)||0;if(k==='odo')driven=0;saveAll();render()});
@@ -760,16 +795,65 @@ function bindSettings(){
 /* ---------- Demostración ---------- */
 function toggleDemo(){
   if(demo){clearInterval(demo);demo=null;speed=0;heading=null;setGps('GPS');render();renderSettings();return}
-  let t=0,h=20;setGps('Demostración','warn');
+  let t=0,h=20;setGps('Demostración','warn');const dp={...(pos||TULCAN)};
   demo=setInterval(()=>{t++;speed=Math.max(0,60+36*Math.sin(t/9)+7*Math.sin(t/2.3));h=(h+2)%360;heading=h;
+    const km=speed/3600;dp.lat+=km/111.32*Math.cos(h*Math.PI/180);dp.lon+=km/(111.32*Math.cos(dp.lat*Math.PI/180))*Math.sin(h*Math.PI/180);
+    if(nav)nav.setPos({lat:dp.lat,lon:dp.lon,heading:h});
     trip.dist+=speed/3600;trip.moving++;trip.max=Math.max(trip.max,speed);
     $('alt').innerHTML=`${fmt(2950+Math.round(35*Math.sin(t/20)))}<small>m</small>`;render()},1000);
   renderSettings();
 }
 
 /* ---------- Inicio ---------- */
-try{car=window.G01Car&&G01Car.mount($('car3d'))}catch(e){car=null}
-if(!car)$('car3d').innerHTML='<div class="carFallback">El modelo 3D no pudo cargarse en este dispositivo.</div>';
+/* ---------- Tarjeta central: mapa en vivo o auto 3D ---------- */
+const ARROW='M12 3.5l6.5 7h-4.2V20.5h-4.6V10.5H5.5z';
+function arrowSvg(k){
+  const rot={'straight':0,'slight right':40,'right':90,'sharp right':135,'slight left':-40,'left':-90,'sharp left':-135}[k];
+  if(k==='uturn')return'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21V9a4 4 0 0 1 8 0v6"/><path d="M12.5 12l3.5 4 3.5-4"/></svg>';
+  if(k==='round')return'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="5"/><path d="M12 21v-6M17 5l2-2M19 3v3.5h-3.5"/></svg>';
+  if(k==='arrive')return'<svg viewBox="0 0 24 24"><path d="M12 22s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z" fill="#fff"/><circle cx="12" cy="10" r="2.6" fill="#0f6b43"/></svg>';
+  return`<svg viewBox="0 0 24 24"><path d="${ARROW}" fill="#fff" transform="rotate(${rot||0} 12 12)"/></svg>`;
+}
+const fmtDist=m=>m<1000?`${Math.max(10,Math.round(m/10)*10)} m`:`${fmt(m/1000,m<10000?1:0)} km`;
+let nav=null;
+function onStep(st){
+  if(!st){$('navBan').hidden=true;$('navBar').hidden=true;$('mapHint').textContent='Toca un destino para ver la ruta';$('mapHint').hidden=false;return}
+  if(S.center==='car')return;
+  $('mapHint').hidden=true;$('navBan').hidden=false;$('navBar').hidden=false;
+  $('nArrow').innerHTML=arrowSvg(st.kind);
+  $('nDist').textContent=st.arrived?'Llegaste':fmtDist(st.toNext);
+  $('nText').textContent=st.arrived?st.dest.n:st.text;
+  const min=Math.max(1,Math.round(st.eta/60)),arr=new Date(Date.now()+st.eta*1000);
+  $('nEta').textContent=min<60?`${min} min`:`${Math.floor(min/60)} h ${min%60} min`;
+  $('nRem').textContent=`${fmtDist(st.remain)} · llegada ${arr.getHours()%12||12}:${String(arr.getMinutes()).padStart(2,'0')} ${arr.getHours()<12?'a. m.':'p. m.'}`;
+  $('nApp').textContent='Abrir en '+({waze:'Waze',google:'Google Maps',apple:'Mapas'}[S.nav]);
+  $('nApp').onclick=()=>navTo(st.dest.a);
+}
+$('nEnd').onclick=()=>{if(nav)nav.clear()};
+$('mIn').onclick=()=>nav&&nav.zoom(1);$('mOut').onclick=()=>nav&&nav.zoom(-1);$('mRec').onclick=()=>nav&&nav.recenter();
+function loadScripts(list){return list.reduce((p,src)=>p.then(()=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})),Promise.resolve())}
+let carLoading=null;
+function setupCenter(){
+  const isMap=S.center!=='car';
+  $('mapBox').hidden=!isMap;$('mapBtns').hidden=!isMap;$('mapHint').hidden=!isMap||!!(nav&&nav.hasRoute());
+  if(!isMap){$('navBan').hidden=true;$('navBar').hidden=true}else if(nav&&nav.hasRoute()){$('navBan').hidden=false;$('navBar').hidden=false}
+  $('car3d').hidden=isMap;$('carTag').hidden=isMap;
+  if(car)car.pause(isMap);
+  if(isMap&&!nav){
+    try{nav=window.G01Map&&G01Map.mount($('mapBox'),{onStep,
+      onFollow:f=>{$('mRec').hidden=f},
+      onError:m=>{toast(m);$('mapHint').textContent='Toca un destino para ver la ruta';$('mapHint').hidden=!!(nav&&nav.hasRoute())},
+      onGeocoded:()=>saveAll()})}catch(e){nav=null}
+    if(!nav){$('mapBox').innerHTML='<div class="carFallback">El mapa no pudo cargarse. Revisa la conexión a internet.</div>'}
+    else if(pos)nav.setPos({lat:pos.lat,lon:pos.lon,heading:null});
+  }
+  if(!isMap&&!car&&!carLoading){
+    carLoading=loadScripts(['vendor/three.min.js','vendor/OrbitControls.js','vendor/RoomEnvironment.js','car3d.js'])
+      .then(()=>{car=window.G01Car&&G01Car.mount($('car3d'));if(!car)throw 0})
+      .catch(()=>{$('car3d').innerHTML='<div class="carFallback">El modelo 3D no pudo cargarse en este dispositivo.</div>'});
+  }
+}
+setupCenter();
 setView(view==='apps'?'apps':'panel');renderAll();tick();setInterval(tick,1000);
 showWx(store.get('g01.wx2',null),!navigator.onLine);loadWeather(true);loadIcons();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
